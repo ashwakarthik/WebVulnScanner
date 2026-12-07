@@ -1,0 +1,39 @@
+"""Environment-driven, secure-by-default application settings."""
+
+from dataclasses import dataclass
+from os import getenv
+from pathlib import Path
+
+
+BACKEND_DIR = Path(__file__).resolve().parents[2]
+
+
+def _csv_setting(name: str, default: str = "") -> tuple[str, ...]:
+    return tuple(item.strip().rstrip("/") for item in getenv(name, default).split(",") if item.strip())
+
+
+@dataclass(frozen=True)
+class Settings:
+    app_name: str = "WebVulnScanner"
+    database_url: str = getenv(
+        "DATABASE_URL", f"sqlite:///{BACKEND_DIR / 'data' / 'webvulnscanner.db'}"
+    )
+    cors_origins: tuple[str, ...] = _csv_setting(
+        "CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173"
+    )
+    local_lab_mode: bool = getenv("LOCAL_LAB_MODE", "false").lower() == "true"
+    allowed_lab_targets: tuple[str, ...] = _csv_setting("ALLOWED_LAB_TARGETS")
+    allowed_redirect_origins: tuple[str, ...] = _csv_setting("ALLOWED_REDIRECT_ORIGINS")
+    local_registration_enabled: bool = getenv("LOCAL_REGISTRATION_ENABLED", "false").lower() == "true"
+    local_registration_token: str = getenv("LOCAL_REGISTRATION_TOKEN", "")
+    local_api_hosts: tuple[str, ...] = _csv_setting("LOCAL_API_HOSTS", "127.0.0.1:8000,localhost:8000,[::1]:8000")
+    local_frontend_origins: tuple[str, ...] = _csv_setting("LOCAL_FRONTEND_ORIGINS", "http://127.0.0.1:5173,http://localhost:5173")
+    connect_timeout_seconds: float = 5.0
+    read_timeout_seconds: float = 10.0
+    max_response_header_bytes: int = 32_768
+    max_response_bytes: int = 1_000_000
+    max_redirects: int = 3
+    requests_per_second: float = 1.0
+
+
+settings = Settings()
