@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { getHealth } from './api/health'
 import { HealthPanel } from './components/HealthPanel'
+import { TargetRegistrationForm } from './components/TargetRegistrationForm'
 import './styles/dashboard.css'
 
 function App() {
@@ -21,16 +22,18 @@ function App() {
     <main className="shell">
       <nav className="topbar" aria-label="Primary">
         <a className="brand" href="#top"><span className="brand-mark">⌁</span> WebVulnScanner</a>
-        <span className="day-label">CAPSTONE · DAY 1</span>
+        <span className="day-label">CAPSTONE · PHASE 5</span>
       </nav>
 
       <section className="hero" id="top">
         <p className="eyebrow">Authorized security assessment platform</p>
         <h1>Visibility begins with<br /><span>responsible testing.</span></h1>
-        <p className="hero-copy">A secure foundation for approved website assessments. Scanner functionality is intentionally unavailable during Day 1.</p>
+        <p className="hero-copy">A secure foundation for approved website assessments. Target registration is available to the local operator; scanning remains intentionally unavailable.</p>
       </section>
 
       <HealthPanel health={health} error={error} loading={loading} />
+
+      <TargetRegistrationForm />
 
       <section className="dashboard-grid" aria-label="Scanner dashboard preview">
         <article className="panel scan-panel">

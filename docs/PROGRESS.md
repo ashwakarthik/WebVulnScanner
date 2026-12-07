@@ -11,9 +11,19 @@
 - [x] Install approved pinned backend and frontend dependencies
 - [x] Execute backend tests, lint checks, production build, and local runtime verification
 
+## Phase 5 — Local target registration UI
+
+- [x] Initialize local Git repository and commit the pre-Phase-5 baseline
+- [x] Connect the React registration form to `POST /api/targets/register`
+- [x] Require explicit authorization acknowledgement before submission
+- [x] Keep the operator registration token in React memory only; never persist or log it
+- [x] Return HTTP 409 for duplicate origins without changing the successful 200 contract
+- [x] Add HTTP-level route tests for success, duplicate, invalid token, missing acknowledgement, disabled registration, loopback, Host, Origin, prohibited target, and CORS preflight
+- [x] Verify backend tests, Ruff, ESLint, and the frontend production build
+
 ## Deferred
 
-Target submission, authorization capture, scanner modules, reports, and any outbound HTTP scanning are intentionally deferred beyond Day 1.
+Scanner modules, scan execution, findings, reports, rate limiting, and any outbound HTTP scanning remain intentionally deferred. Target registration is local-only self-attestation and does not start a scan.
 
 ## Phase 3 — Redirect control
 

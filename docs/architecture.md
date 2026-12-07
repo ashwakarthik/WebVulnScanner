@@ -29,3 +29,7 @@ The SQLite database is created during the FastAPI lifespan startup. Scanner exec
 ## Local target registration
 
 Registration is a disabled-by-default, loopback-only development capability. It calls `TargetPolicy` but never an outbound client. Accepted records store only canonical origin plus self-attestation metadata; rejected business attempts create minimal controlled audit events.
+
+## Registration UI (Phase 5)
+
+`frontend/src/components/TargetRegistrationForm.jsx` submits to `POST /api/targets/register` through `frontend/src/api/targets.js`. The operator token is kept in React component state only, cleared after a successful registration, and never written to storage, Vite environment settings, or logs. Success, duplicate (`409`), rejection, and loading states are explicit. The backend guard, target policy, audit minimization, and disabled-by-default configuration are unchanged; successful registration does not start a scan.

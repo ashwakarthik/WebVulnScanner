@@ -2,9 +2,9 @@
 
 A BIA Cybersecurity Capstone project: a Python-based website vulnerability scanner built for **authorized targets only**.
 
-## Day 1 status
+## Current status
 
-The project foundation is in place: a FastAPI backend, SQLite schema initialization, React/Vite dashboard shell, and a frontend-to-backend health check. Vulnerability scanning is deliberately not implemented yet.
+The project foundation is in place: a FastAPI backend, SQLite schema initialization, React/Vite dashboard shell, a frontend-to-backend health check, and local target registration. Vulnerability scanning is deliberately not implemented yet.
 
 ## Run locally
 
