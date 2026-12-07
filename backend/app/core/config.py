@@ -12,6 +12,20 @@ def _csv_setting(name: str, default: str = "") -> tuple[str, ...]:
     return tuple(item.strip().rstrip("/") for item in getenv(name, default).split(",") if item.strip())
 
 
+def _float_setting(name: str, default: float) -> float:
+    try:
+        return float(getenv(name, str(default)))
+    except ValueError as exc:
+        raise ValueError(f"{name} must be a number.") from exc
+
+
+def _int_setting(name: str, default: int) -> int:
+    try:
+        return int(getenv(name, str(default)))
+    except ValueError as exc:
+        raise ValueError(f"{name} must be an integer.") from exc
+
+
 @dataclass(frozen=True)
 class Settings:
     app_name: str = "WebVulnScanner"
@@ -33,7 +47,9 @@ class Settings:
     max_response_header_bytes: int = 32_768
     max_response_bytes: int = 1_000_000
     max_redirects: int = 3
-    requests_per_second: float = 1.0
+    requests_per_second: float = _float_setting("REQUESTS_PER_SECOND", 1.0)
+    max_concurrent_requests: int = _int_setting("MAX_CONCURRENT_REQUESTS", 4)
+    max_tracked_origins: int = _int_setting("MAX_TRACKED_ORIGINS", 1024)
 
 
 settings = Settings()
