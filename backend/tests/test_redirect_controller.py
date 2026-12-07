@@ -4,6 +4,7 @@ import pytest
 
 from app.core.config import Settings
 from app.core.security import TargetPolicy
+from app.services.rate_limiter import OutboundRequestLimiter, RateLimitExceededError
 from app.services.redirect_controller import RedirectController, RedirectControllerError
 from app.services.safe_http_client import SafeHttpResponse
 
@@ -24,6 +25,35 @@ class RecordingClient:
     def request(self, target_url: str, method: str = "GET") -> SafeHttpResponse:
         self.requests.append(target_url)
         return self.responses[target_url]
+
+
+class FrozenClock:
+    def __init__(self, now: float = 1_000.0) -> None:
+        self.now = now
+
+    def __call__(self) -> float:
+        return self.now
+
+
+class LimiterAwareClient:
+    """Emulate SafeHttpClient ordering: validate, then consume a request slot."""
+
+    def __init__(
+        self,
+        responses: dict[str, SafeHttpResponse],
+        limiter: OutboundRequestLimiter,
+        policy: TargetPolicy,
+    ) -> None:
+        self.responses = responses
+        self.requests: list[str] = []
+        self._limiter = limiter
+        self._policy = policy
+
+    def request(self, target_url: str, method: str = "GET") -> SafeHttpResponse:
+        target = self._policy.validate(target_url)
+        with self._limiter.limit(target.origin):
+            self.requests.append(target_url)
+            return self.responses[target_url]
 
 
 def controller(responses: dict[str, SafeHttpResponse], settings: Settings | None = None) -> tuple[RedirectController, RecordingClient]:
@@ -109,3 +139,60 @@ def test_redirect_limit_and_bad_location_are_rejected() -> None:
     malformed, _ = controller({initial: response(initial, 302, "javascript:alert(1)")})
     with pytest.raises(RedirectControllerError, match="TargetPolicy"):
         malformed.request(initial)
+
+
+def test_each_redirect_hop_consumes_its_own_request_slot() -> None:
+    initial = "https://example.test/start"
+    destination = "https://other.test/next"
+    app_settings = Settings(
+        allowed_redirect_origins=("https://other.test",),
+        requests_per_second=1.0,
+        max_concurrent_requests=4,
+    )
+    limiter = OutboundRequestLimiter(app_settings, clock=FrozenClock())
+    policy = TargetPolicy(app_settings, resolver=lambda _host, _port: {PUBLIC_IP})
+    client = LimiterAwareClient(
+        {
+            initial: response(initial, 302, destination),
+            destination: response(destination, 200),
+        },
+        limiter,
+        policy,
+    )
+    service = RedirectController(policy, client, app_settings)  # type: ignore[arg-type]
+
+    result = service.request(initial)
+
+    assert result.final_response.url == destination
+    assert client.requests == [initial, destination]
+
+    with pytest.raises(RateLimitExceededError):
+        with limiter.limit(policy.validate(initial).origin):
+            pass
+    with pytest.raises(RateLimitExceededError):
+        with limiter.limit(policy.validate(destination).origin):
+            pass
+
+
+def test_throttled_redirect_hop_propagates_rate_limit_error() -> None:
+    initial = "https://example.test/start"
+    destination = "https://example.test/next"
+    app_settings = Settings(requests_per_second=1.0, max_concurrent_requests=4)
+    limiter = OutboundRequestLimiter(app_settings, clock=FrozenClock())
+    policy = TargetPolicy(app_settings, resolver=lambda _host, _port: {PUBLIC_IP})
+    client = LimiterAwareClient(
+        {
+            initial: response(initial, 302, destination),
+            destination: response(destination, 200),
+        },
+        limiter,
+        policy,
+    )
+    service = RedirectController(policy, client, app_settings)  # type: ignore[arg-type]
+
+    with pytest.raises(RateLimitExceededError) as error:
+        service.request(initial)
+
+    assert error.value.scope == "target"
+    assert not isinstance(error.value, RedirectControllerError)
+    assert client.requests == [initial]

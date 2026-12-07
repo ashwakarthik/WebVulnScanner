@@ -1,8 +1,8 @@
 """A narrow, IP-pinned HTTP client for future authorized assessments.
 
 The client deliberately supports only safe read methods. Every request is
-validated through ``TargetPolicy`` immediately before it creates one fresh
-socket connection to a validated DNS address.
+validated through ``TargetPolicy``, paced by a process-local limiter, and then
+connected through one fresh socket to a validated DNS address.
 """
 
 from __future__ import annotations
@@ -16,6 +16,7 @@ from urllib.parse import urlsplit
 
 from app.core.config import Settings, settings
 from app.core.security import IPAddress, TargetPolicy, ValidatedTarget
+from app.services.rate_limiter import OutboundRequestLimiter, shared_limiter
 
 
 class SafeHttpClientError(RuntimeError):
@@ -102,6 +103,8 @@ class SafeHttpClient:
         target_policy: TargetPolicy,
         app_settings: Settings = settings,
         ssl_context: ssl.SSLContext | None = None,
+        *,
+        rate_limiter: OutboundRequestLimiter | None = None,
     ) -> None:
         self._target_policy = target_policy
         self._settings = app_settings
@@ -109,6 +112,13 @@ class SafeHttpClient:
         self._connection_factory: ConnectionFactory | None = None
         self._validate_limits()
         self._validate_tls_context()
+        if rate_limiter is None:
+            if app_settings is not settings:
+                raise ValueError(
+                    "SafeHttpClient requires an injected rate limiter when custom settings are used."
+                )
+            rate_limiter = shared_limiter
+        self._rate_limiter = rate_limiter
 
     @classmethod
     def _for_testing(
@@ -117,9 +127,11 @@ class SafeHttpClient:
         app_settings: Settings,
         connection_factory: ConnectionFactory,
         ssl_context: ssl.SSLContext | None = None,
+        *,
+        rate_limiter: OutboundRequestLimiter | None = None,
     ) -> "SafeHttpClient":
         """Create a client with a connection seam for isolated tests only."""
-        client = cls(target_policy, app_settings, ssl_context)
+        client = cls(target_policy, app_settings, ssl_context, rate_limiter=rate_limiter)
         client._connection_factory = connection_factory
         return client
 
@@ -131,41 +143,56 @@ class SafeHttpClient:
 
         # This validation happens immediately before selecting the IP-pinned socket.
         target = self._target_policy.validate(target_url)
-        address = self._select_address(target.addresses)
-        connection = self._new_connection(target, address)
 
-        try:
-            connection.connect()
-        except socket.timeout as exc:
-            connection.close()
-            raise SafeHttpConnectionError("Connection to the approved target address timed out.") from exc
-        except (OSError, http.client.HTTPException) as exc:
-            connection.close()
-            raise SafeHttpConnectionError("Could not connect to the approved target address.") from exc
+        # The limiter runs after policy validation and before address selection
+        # or socket creation. A throttled request performs no connection I/O,
+        # and every redirect hop consumes its own request slot.
+        with self._rate_limiter.limit(target.origin):
+            address = self._select_address(target.addresses)
+            connection = self._new_connection(target, address)
+            try:
+                try:
+                    connection.connect()
+                except socket.timeout as exc:
+                    raise SafeHttpConnectionError(
+                        "Connection to the approved target address timed out."
+                    ) from exc
+                except (OSError, http.client.HTTPException) as exc:
+                    raise SafeHttpConnectionError(
+                        "Could not connect to the approved target address."
+                    ) from exc
 
-        try:
-            if connection.sock is not None:
-                connection.sock.settimeout(self._settings.read_timeout_seconds)
-            connection.request(normalized_method, self._request_target(target), headers={"Host": self._host_header(target)})
-            response = connection.getresponse()
-            headers = tuple(response.getheaders())
-            self._validate_response_headers(headers)
-            body = b"" if normalized_method == "HEAD" else self._read_bounded_body(response)
-            return SafeHttpResponse(
-                url=target.url,
-                origin=target.origin,
-                connected_ip=address,
-                status_code=response.status,
-                reason=response.reason,
-                headers=headers,
-                body=body,
-            )
-        except socket.timeout as exc:
-            raise SafeHttpReadTimeout("Response timed out while reading from the approved target.") from exc
-        except (OSError, http.client.HTTPException) as exc:
-            raise SafeHttpConnectionError("Could not connect to the approved target address.") from exc
-        finally:
-            connection.close()
+                try:
+                    if connection.sock is not None:
+                        connection.sock.settimeout(self._settings.read_timeout_seconds)
+                    connection.request(
+                        normalized_method,
+                        self._request_target(target),
+                        headers={"Host": self._host_header(target)},
+                    )
+                    response = connection.getresponse()
+                    headers = tuple(response.getheaders())
+                    self._validate_response_headers(headers)
+                    body = b"" if normalized_method == "HEAD" else self._read_bounded_body(response)
+                    return SafeHttpResponse(
+                        url=target.url,
+                        origin=target.origin,
+                        connected_ip=address,
+                        status_code=response.status,
+                        reason=response.reason,
+                        headers=headers,
+                        body=body,
+                    )
+                except socket.timeout as exc:
+                    raise SafeHttpReadTimeout(
+                        "Response timed out while reading from the approved target."
+                    ) from exc
+                except (OSError, http.client.HTTPException) as exc:
+                    raise SafeHttpConnectionError(
+                        "Could not connect to the approved target address."
+                    ) from exc
+            finally:
+                connection.close()
 
     def _new_connection(self, target: ValidatedTarget, address: IPAddress) -> http.client.HTTPConnection:
         if self._connection_factory is not None:
