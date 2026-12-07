@@ -210,3 +210,23 @@ def test_redirect_destination_to_prohibited_address_is_rejected() -> None:
         policy_for("169.254.10.5").validate_redirect_destination("https://redirect.example")
 
     assert error.value.status_code == 403
+
+
+def test_syntax_canonicalization_never_resolves_or_authorizes() -> None:
+    resolver_called = False
+
+    def resolver(_host: str, _port: int):
+        nonlocal resolver_called
+        resolver_called = True
+        return {ipaddress.ip_address(PUBLIC_V4)}
+
+    policy = TargetPolicy(Settings(), resolver=resolver)
+    target = policy.canonicalize_syntax("HTTPS://Example.COM:443/path?mode=full#fragment")
+
+    assert target.url == "https://example.com/path?mode=full"
+    assert target.origin == "https://example.com"
+    assert target.addresses == frozenset()
+    assert resolver_called is False
+
+    with pytest.raises(HTTPException):
+        policy.canonicalize_syntax("https://user:secret@example.com/")

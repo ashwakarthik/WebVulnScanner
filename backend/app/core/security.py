@@ -146,6 +146,16 @@ class TargetPolicy:
         """Apply the same policy to every future redirect destination."""
         return self.validate(redirect_url)
 
+    def canonicalize_syntax(self, target_url: str) -> ValidatedTarget:
+        """Canonicalize a URL without DNS resolution or authorization.
+
+        This is only for filtering already-discovered links against an approved
+        origin. The returned target has no approved addresses and must never be
+        connected to directly; every real request is revalidated by
+        ``SafeHttpClient`` before a socket is created.
+        """
+        return self._canonicalize(target_url)
+
     def _canonicalize(self, target_url: str) -> ValidatedTarget:
         if not isinstance(target_url, str):
             _reject("Target URL must be a string.")

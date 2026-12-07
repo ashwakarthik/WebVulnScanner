@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from urllib.parse import urljoin
 
@@ -9,6 +10,7 @@ from fastapi import HTTPException
 
 from app.core.config import Settings, settings
 from app.core.security import TargetPolicy
+from app.services.rate_limiter import RateLimitExceededError
 from app.services.safe_http_client import SafeHttpClient, SafeHttpResponse
 
 
@@ -44,10 +46,16 @@ class RedirectController:
         target_policy: TargetPolicy,
         safe_http_client: SafeHttpClient,
         app_settings: Settings = settings,
+        *,
+        rate_limit_waiter: Callable[[float], None] | None = None,
     ) -> None:
         self._target_policy = target_policy
         self._safe_http_client = safe_http_client
         self._settings = app_settings
+        # None preserves the fail-fast contract: callers see the limiter error
+        # and decide whether to retry. An orchestrator may inject a bounded
+        # waiter to retry a throttled hop after the limiter's retry hint.
+        self._rate_limit_waiter = rate_limit_waiter
 
     def request(self, target_url: str, method: str = "GET") -> RedirectResult:
         """Fetch a target and explicitly follow authorized redirects only."""
@@ -56,7 +64,7 @@ class RedirectController:
         current_target = initial_target
         seen_urls = {initial_target.url}
         hops: list[RedirectHop] = []
-        response = self._safe_http_client.request(current_target.url, method)
+        response = self._request_with_pacing(current_target.url, method)
 
         while response.status_code in _REDIRECT_STATUS_CODES:
             location = response.location
@@ -87,9 +95,19 @@ class RedirectController:
             seen_urls.add(destination.url)
             current_target = destination
             # SafeHttpClient revalidates immediately before its IP-pinned connection.
-            response = self._safe_http_client.request(current_target.url, method)
+            response = self._request_with_pacing(current_target.url, method)
 
         return RedirectResult(final_response=response, hops=tuple(hops))
+
+    def _request_with_pacing(self, target_url: str, method: str) -> SafeHttpResponse:
+        """Retry one throttled request only when a bounded waiter was injected."""
+        try:
+            return self._safe_http_client.request(target_url, method)
+        except RateLimitExceededError as exc:
+            if self._rate_limit_waiter is None:
+                raise
+            self._rate_limit_waiter(exc.retry_after_seconds)
+            return self._safe_http_client.request(target_url, method)
 
     @staticmethod
     def _hop(response: SafeHttpResponse, location: str, destination: str | None) -> RedirectHop:

@@ -50,6 +50,11 @@ class Settings:
     requests_per_second: float = _float_setting("REQUESTS_PER_SECOND", 1.0)
     max_concurrent_requests: int = _int_setting("MAX_CONCURRENT_REQUESTS", 4)
     max_tracked_origins: int = _int_setting("MAX_TRACKED_ORIGINS", 1024)
+    recon_max_pages: int = _int_setting("RECON_MAX_PAGES", 5)
+    recon_max_links_per_page: int = _int_setting("RECON_MAX_LINKS_PER_PAGE", 50)
+    recon_max_total_links: int = _int_setting("RECON_MAX_TOTAL_LINKS", 200)
+    recon_max_depth: int = _int_setting("RECON_MAX_DEPTH", 1)
+    recon_time_budget_seconds: float = _float_setting("RECON_TIME_BUDGET_SECONDS", 20.0)
 
 
 settings = Settings()
