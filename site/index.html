@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#070b12">
+<meta name="description" content="WebVulnScanner — a security-focused web assessment project built for authorized testing.">
+<title>WebVulnScanner — Security, within scope.</title>
+<style>
+:root{color-scheme:dark;--bg:#070b12;--panel:#0c1421;--panel2:#101b2b;--line:rgba(148,175,205,.16);--text:#edf5ff;--muted:#9aadc3;--cyan:#65e6f2;--blue:#7c9cff;--green:#70e0b0;--amber:#f6c875;--radius:22px;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;--sans:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 75% -10%,rgba(49,104,158,.22),transparent 38%),radial-gradient(ellipse at 0% 35%,rgba(34,211,238,.08),transparent 30%),var(--bg);color:var(--text);font-family:var(--sans);line-height:1.6;overflow-x:hidden}a{color:inherit;text-decoration:none}button,a{-webkit-tap-highlight-color:transparent}.wrap{width:min(1160px,calc(100% - 44px));margin:auto}.grid-bg{position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.23;background-image:linear-gradient(rgba(131,170,208,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(131,170,208,.06) 1px,transparent 1px);background-size:54px 54px;mask-image:linear-gradient(to bottom,black,transparent 82%)}.glow{position:absolute;width:380px;height:380px;border-radius:50%;filter:blur(100px);opacity:.13;pointer-events:none;background:#1ecce0;animation:drift 12s ease-in-out infinite alternate}.glow.one{top:90px;right:-150px}.glow.two{top:780px;left:-220px;background:#526bff;animation-delay:-4s}@keyframes drift{to{transform:translate3d(-35px,35px,0) scale(1.12)}}@keyframes rise{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(112,224,176,.0)}50%{box-shadow:0 0 0 7px rgba(112,224,176,.08)}}@keyframes scan{0%{transform:translateY(-100%)}100%{transform:translateY(700%)}}@keyframes blink{50%{opacity:0}}@keyframes orbit{to{transform:rotate(360deg)}}.nav{height:78px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}.brand{display:flex;align-items:center;gap:12px;font-weight:750;letter-spacing:-.04em}.brand-mark{height:36px;width:36px;border:1px solid rgba(101,230,242,.5);border-radius:11px;display:grid;place-items:center;background:linear-gradient(145deg,rgba(101,230,242,.17),rgba(124,156,255,.08));color:var(--cyan);font-family:var(--mono);font-size:17px;box-shadow:0 0 28px rgba(101,230,242,.09)}.brand span:last-child{font-size:16px}.nav-links{display:flex;align-items:center;gap:28px;color:var(--muted);font-size:13px}.nav-links a:hover{color:var(--cyan)}.nav-cta,.button{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:11px 16px;border:1px solid rgba(101,230,242,.35);border-radius:12px;background:rgba(101,230,242,.08);color:var(--text);font-weight:650;font-size:13px;transition:.25s ease}.nav-cta:hover,.button:hover{transform:translateY(-2px);border-color:var(--cyan);background:rgba(101,230,242,.14);box-shadow:0 10px 30px rgba(40,190,210,.1)}.hero{padding:100px 0 82px;position:relative}.eyebrow{display:inline-flex;align-items:center;gap:9px;border:1px solid var(--line);background:rgba(13,24,38,.72);border-radius:999px;padding:7px 12px;color:#b9cadd;font:11px var(--mono);letter-spacing:.08em;text-transform:uppercase}.dot{height:7px;width:7px;border-radius:50%;background:var(--green);box-shadow:0 0 14px var(--green);animation:pulse 2s infinite}.hero h1{font-size:clamp(48px,8vw,88px);line-height:.99;letter-spacing:-.075em;max-width:850px;margin:28px 0 22px;font-weight:780}.gradient{background:linear-gradient(100deg,#f1f7ff 6%,#77e9f4 47%,#8da9ff 90%);color:transparent;background-clip:text;-webkit-background-clip:text}.hero-copy{max-width:620px;color:var(--muted);font-size:17px;line-height:1.8}.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}.button.primary{background:linear-gradient(110deg,#6de4ed,#8da7ff);color:#071019;border:0}.button.secondary{background:rgba(255,255,255,.025);border-color:var(--line)}.arrow{font-size:16px}.hero-meta{display:flex;gap:22px;flex-wrap:wrap;margin-top:38px;color:#8095ac;font:11px var(--mono);letter-spacing:.04em}.hero-meta span:before{content:"+";color:var(--cyan);margin-right:8px}.terminal-shell{margin-top:64px;border:1px solid rgba(127,163,201,.22);border-radius:20px;overflow:hidden;background:linear-gradient(140deg,rgba(15,27,43,.96),rgba(7,13,22,.98));box-shadow:0 35px 100px rgba(0,0,0,.38),0 0 70px rgba(56,189,208,.08);transform:perspective(1200px) rotateX(2deg);animation:rise .8s ease both}.terminal-top{height:48px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 17px;color:#8198b1;font:11px var(--mono)}.lights{display:flex;gap:6px}.lights i{width:8px;height:8px;border-radius:50%;background:#35475b}.lights i:first-child{background:#f27b78}.lights i:nth-child(2){background:#f0c66e}.lights i:nth-child(3){background:#72d5a5}.terminal-body{padding:25px 28px;display:grid;grid-template-columns:1.15fr .85fr;gap:28px}.code{font:12px/2 var(--mono);color:#b4c6d9}.code .dim{color:#657e98}.code .cyan{color:var(--cyan)}.code .green{color:var(--green)}.code .purple{color:#a7a9ff}.cursor{display:inline-block;width:7px;height:14px;vertical-align:-3px;background:var(--cyan);animation:blink 1s steps(2) infinite}.terminal-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mini-stat{padding:15px;border:1px solid var(--line);border-radius:13px;background:rgba(255,255,255,.018)}.mini-stat small{display:block;color:#8198b1;font:10px var(--mono);text-transform:uppercase;letter-spacing:.09em}.mini-stat strong{display:block;font-size:22px;letter-spacing:-.04em;margin-top:8px}.mini-stat em{font-style:normal;color:var(--green);font-size:10px}.section{padding:82px 0}.section-head{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:30px}.kicker{font:11px var(--mono);color:var(--cyan);letter-spacing:.15em;text-transform:uppercase}.section h2{font-size:clamp(29px,4vw,45px);line-height:1.1;letter-spacing:-.055em;margin:12px 0 0}.section-intro{max-width:430px;color:var(--muted);font-size:14px}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.card{padding:23px;border:1px solid var(--line);border-radius:var(--radius);background:linear-gradient(145deg,rgba(17,30,47,.82),rgba(9,16,27,.9));min-height:190px;transition:transform .3s,border-color .3s,background .3s;position:relative;overflow:hidden}.card:after{content:"";position:absolute;top:-100%;left:0;width:100%;height:40%;background:linear-gradient(transparent,rgba(101,230,242,.05),transparent);animation:scan 8s linear infinite;pointer-events:none}.card:hover{transform:translateY(-5px);border-color:rgba(101,230,242,.42);background:linear-gradient(145deg,rgba(18,39,57,.95),rgba(9,16,27,.96))}.icon{width:38px;height:38px;border:1px solid rgba(101,230,242,.22);border-radius:12px;display:grid;place-items:center;color:var(--cyan);font:17px var(--mono);background:rgba(101,230,242,.06)}.card h3{margin:18px 0 7px;font-size:16px;letter-spacing:-.02em}.card p{margin:0;color:var(--muted);font-size:13px;line-height:1.7}.architecture{display:grid;grid-template-columns:1fr 1fr;gap:16px}.arch-panel{border:1px solid var(--line);background:rgba(12,20,33,.78);border-radius:var(--radius);padding:24px}.arch-panel h3{font-size:14px;margin:0 0 18px}.flow{display:flex;flex-direction:column;align-items:stretch;gap:8px}.node{border:1px solid rgba(124,156,255,.2);background:rgba(124,156,255,.045);padding:12px 14px;border-radius:11px;display:flex;justify-content:space-between;gap:12px;font-size:12px}.node b{font-weight:650}.node small{color:#839ab3;font:10px var(--mono)}.connector{text-align:center;color:var(--cyan);font:12px var(--mono);height:10px;line-height:10px}.arch-note{color:var(--muted);font-size:12px;line-height:1.8;margin:18px 0 0}.safety{border:1px solid rgba(112,224,176,.2);background:linear-gradient(110deg,rgba(25,68,63,.23),rgba(10,22,31,.7));border-radius:var(--radius);padding:24px;display:flex;gap:18px;align-items:flex-start}.safety .icon{color:var(--green);border-color:rgba(112,224,176,.25)}.safety h3{margin:0 0 5px;font-size:15px}.safety p{margin:0;color:var(--muted);font-size:13px}.status{display:grid;grid-template-columns:1fr 1fr;gap:14px}.status-box{border:1px solid var(--line);border-radius:var(--radius);padding:22px;background:rgba(12,20,33,.72)}.status-box h3{font-size:14px;margin:0 0 15px}.status-list{display:grid;gap:12px}.status-row{display:flex;gap:12px;align-items:center;color:#bdcadd;font-size:12px}.check{color:var(--green);font-family:var(--mono)}.pending{color:var(--amber);font-family:var(--mono)}.pill{font:10px var(--mono);border:1px solid var(--line);border-radius:99px;padding:4px 7px;color:#9aadc3;margin-left:auto}.roadmap{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.road{padding:17px;border:1px solid var(--line);border-radius:15px;background:rgba(12,20,33,.72)}.road small{font:10px var(--mono);color:var(--cyan)}.road h3{font-size:13px;margin:9px 0 5px}.road p{font-size:11px;color:var(--muted);margin:0}.road.done{border-color:rgba(112,224,176,.2)}.road.next{border-color:rgba(246,200,117,.25)}.cta{border:1px solid rgba(101,230,242,.23);border-radius:26px;padding:44px;background:radial-gradient(ellipse at 90% 0%,rgba(101,230,242,.14),transparent 40%),linear-gradient(130deg,#101e2c,#0b1220);display:flex;justify-content:space-between;align-items:center;gap:25px}.cta h2{font-size:clamp(27px,4vw,40px);letter-spacing:-.055em;margin:10px 0}.cta p{color:var(--muted);font-size:13px;margin:0;max-width:550px}.footer{padding:32px 0 45px;color:#71869f;font-size:11px}.footer-inner{border-top:1px solid var(--line);padding-top:23px;display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}.footer a:hover{color:var(--cyan)}.reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}.reveal.visible{opacity:1;transform:none}
+@media(max-width:800px){.nav-links{gap:14px}.nav-links a:not(.nav-cta){display:none}.terminal-body{grid-template-columns:1fr}.cards{grid-template-columns:1fr 1fr}.architecture{grid-template-columns:1fr}.roadmap{grid-template-columns:1fr 1fr}.section-head{display:block}.section-intro{margin-top:12px}}@media(max-width:520px){.wrap{width:min(100% - 30px,1160px)}.nav{height:68px}.nav-cta{padding:9px 11px}.hero{padding:74px 0 55px}.hero h1{font-size:51px}.hero-copy{font-size:15px}.terminal-shell{margin-top:44px}.terminal-body{padding:18px}.code{font-size:10px}.section{padding:60px 0}.cards,.status,.roadmap{grid-template-columns:1fr}.cta{padding:27px;display:block}.cta .button{margin-top:20px}.hero-meta{gap:12px}.mini-stat strong{font-size:19px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="grid-bg"></div><div class="glow one"></div><div class="glow two"></div>
+<header class="wrap nav">
+  <a class="brand" href="#top" aria-label="WebVulnScanner home"><span class="brand-mark">W/</span><span>WebVulnScanner</span></a>
+  <nav class="nav-links" aria-label="Main navigation"><a href="#capabilities">Capabilities</a><a href="#architecture">Architecture</a><a href="#roadmap">Roadmap</a><a class="nav-cta" href="https://github.com/ashwakarthik/WebVulnScanner" target="_blank" rel="noreferrer">View on GitHub ↗</a></nav>
+</header>
+<main id="top">
+<section class="wrap hero">
+  <div class="eyebrow"><span class="dot"></span> BIA CYBERSECURITY CAPSTONE <span style="color:#59718b">/</span> AUTHORIZED USE ONLY</div>
+  <h1><span class="gradient">Security,</span><br>within scope.</h1>
+  <p class="hero-copy">A security-focused web assessment project built around controlled requests, explicit target boundaries and a growing reconnaissance foundation. Designed for authorized testing—not uncontrolled scanning.</p>
+  <div class="hero-actions"><a class="button primary" href="https://github.com/ashwakarthik/WebVulnScanner" target="_blank" rel="noreferrer">Explore the repository <span class="arrow">↗</span></a><a class="button secondary" href="#architecture">Explore architecture <span class="arrow">↓</span></a></div>
+  <div class="hero-meta"><span>REACT + VITE</span><span>PYTHON + FASTAPI</span><span>BOUNDED RECON</span><span>AUTHORIZED TARGETS</span></div>
+  <div class="terminal-shell" aria-label="Illustrative project console">
+    <div class="terminal-top"><div class="lights"><i></i><i></i><i></i></div><span>webvulnscanner / project-console</span><span>LOCAL PREVIEW</span></div>
+    <div class="terminal-body">
+      <div class="code">
+        <div><span class="dim">01</span> <span class="green">┌─</span> <span class="cyan">webvulnscanner</span> <span class="dim">~/assessment</span></div>
+        <div><span class="dim">02</span> <span class="green">├─</span> target policy ........ <span class="green">loaded</span></div>
+        <div><span class="dim">03</span> <span class="green">├─</span> outbound client ...... <span class="green">bounded</span></div>
+        <div><span class="dim">04</span> <span class="green">├─</span> redirect controller .. <span class="green">enabled</span></div>
+        <div><span class="dim">05</span> <span class="green">└─</span> recon service ........ <span class="cyan">service-layer</span></div>
+        <div style="margin-top:12px"><span class="purple">$</span> status --scope <span class="cyan">authorized</span></div>
+        <div><span class="dim">→</span> no live scan started; interface is illustrative<span class="cursor"></span></div>
+      </div>
+      <div class="terminal-stats">
+        <div class="mini-stat"><small>HTTP methods</small><strong>GET / HEAD</strong><em>Restricted</em></div>
+        <div class="mini-stat"><small>Recon mode</small><strong>Passive</strong><em>Same-origin</em></div>
+        <div class="mini-stat"><small>Page budget</small><strong>05</strong><em>Default maximum</em></div>
+        <div class="mini-stat"><small>Time budget</small><strong>20s</strong><em>Default per run</em></div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="wrap section reveal" id="capabilities">
+  <div class="section-head"><div><div class="kicker">01 / Capability layer</div><h2>Built around boundaries.<br><span class="gradient">Not guesswork.</span></h2></div><p class="section-intro">The current codebase focuses on the safety foundations required before broader assessment workflows are connected.</p></div>
+  <div class="cards">
+    <article class="card"><div class="icon">◎</div><h3>Target policy</h3><p>Canonical URL validation, DNS checks and rejection of non-public destinations in normal mode.</p></article>
+    <article class="card"><div class="icon">⇄</div><h3>Controlled HTTP</h3><p>IP-pinned outbound connections, TLS verification, bounded response handling and GET/HEAD-only methods.</p></article>
+    <article class="card"><div class="icon">↗</div><h3>Redirect governance</h3><p>Explicit destination checks, origin-scope enforcement, loop detection and bounded redirect hops.</p></article>
+    <article class="card"><div class="icon">◷</div><h3>Request budgets</h3><p>Per-origin pacing, process-wide concurrency limits and bounded reconnaissance budgets.</p></article>
+    <article class="card"><div class="icon">⌕</div><h3>Passive reconnaissance</h3><p>Same-origin GET-only link discovery with page, link, depth and time limits.</p></article>
+    <article class="card"><div class="icon">◇</div><h3>Evidence-minded output</h3><p>Controlled issue codes and redaction of sensitive response-header values in recon results.</p></article>
+  </div>
+</section>
+<section class="wrap section reveal" id="architecture">
+  <div class="section-head"><div><div class="kicker">02 / System architecture</div><h2>A layered assessment<br><span class="gradient">foundation.</span></h2></div><p class="section-intro">A clear separation between the UI, API, target policy and constrained outbound services.</p></div>
+  <div class="architecture">
+    <div class="arch-panel"><h3>Application flow</h3><div class="flow">
+      <div class="node"><b>React + Vite dashboard</b><small>FRONTEND</small></div><div class="connector">↓ HTTP</div>
+      <div class="node"><b>FastAPI application</b><small>API LAYER</small></div><div class="connector">↓ VALIDATE</div>
+      <div class="node"><b>Target policy · DNS / IP rules</b><small>CORE</small></div><div class="connector">↓ AUTHORIZE</div>
+      <div class="node"><b>Safe HTTP · redirects · limiter</b><small>SERVICES</small></div><div class="connector">↓ BOUNDED</div>
+      <div class="node"><b>Passive reconnaissance service</b><small>SERVICE LAYER</small></div>
+    </div></div>
+    <div class="arch-panel"><h3>Implementation status</h3><div class="status-list">
+      <div class="status-row"><span class="check">●</span> FastAPI and React foundations <span class="pill">PRESENT</span></div>
+      <div class="status-row"><span class="check">●</span> Target validation and registration <span class="pill">PRESENT</span></div>
+      <div class="status-row"><span class="check">●</span> Safe HTTP and redirect control <span class="pill">PRESENT</span></div>
+      <div class="status-row"><span class="check">●</span> Bounded recon service <span class="pill">PRESENT</span></div>
+      <div class="status-row"><span class="pending">◌</span> Scan orchestration API <span class="pill">PENDING</span></div>
+      <div class="status-row"><span class="pending">◌</span> Findings and reports <span class="pill">PENDING</span></div>
+    </div><p class="arch-note">The reconnaissance service is not yet exposed through an HTTP route or wired to a complete scan workflow. This page is a project overview, not a live scanner interface.</p></div>
+  </div>
+</section>
+<section class="wrap section reveal">
+  <div class="safety"><div class="icon">✓</div><div><h3>Authorized testing is the only intended use</h3><p>Use this project only on systems you own or for which you have explicit, documented permission. Local registration acknowledgement is self-attestation, not proof of authorization. Review the <a href="https://github.com/ashwakarthik/WebVulnScanner/blob/main/docs/authorized-use.md" style="color:var(--cyan)">authorized-use policy ↗</a> before testing.</p></div></div>
+</section>
+<section class="wrap section reveal" id="roadmap">
+  <div class="section-head"><div><div class="kicker">03 / Development roadmap</div><h2>Foundation first.<br><span class="gradient">Capabilities next.</span></h2></div><p class="section-intro">Status reflects the current public repository. Planned items are not presented as completed features.</p></div>
+  <div class="roadmap">
+    <article class="road done"><small>PHASE 01 · DONE</small><h3>Application foundation</h3><p>FastAPI, React/Vite, health and target flow.</p></article>
+    <article class="road done"><small>PHASE 02 · DONE</small><h3>Outbound safety</h3><p>Target policy, safe HTTP and redirects.</p></article>
+    <article class="road done"><small>PHASE 03 · DONE</small><h3>Bounded reconnaissance</h3><p>Passive same-origin service and budgets.</p></article>
+    <article class="road next"><small>NEXT · PLANNED</small><h3>Scan orchestration</h3><p>Wire approved workflows through the API.</p></article>
+    <article class="road next"><small>PLANNED</small><h3>Findings lifecycle</h3><p>Evidence, severity and remediation workflow.</p></article>
+    <article class="road next"><small>PLANNED</small><h3>Report generation</h3><p>Structured reports and export.</p></article>
+    <article class="road next"><small>PLANNED</small><h3>End-to-end validation</h3><p>Test workflows and deployment hardening.</p></article>
+    <article class="road"><small>ALWAYS</small><h3>Security review</h3><p>Keep scope, privacy and safe defaults central.</p></article>
+  </div>
+</section>
+<section class="wrap section reveal">
+  <div class="cta"><div><div class="kicker">Explore the source</div><h2>Inspect the code.<br>Understand the controls.</h2><p>Read the architecture, threat model and authorized-use policy. Contributions and constructive feedback are welcome.</p></div><a class="button primary" href="https://github.com/ashwakarthik/WebVulnScanner" target="_blank" rel="noreferrer">Open GitHub <span class="arrow">↗</span></a></div>
+</section>
+</main>
+<footer class="wrap footer"><div class="footer-inner"><span>© <span id="year"></span> WebVulnScanner · BIA Cybersecurity Capstone</span><span><a href="https://github.com/ashwakarthik/WebVulnScanner">GitHub</a> · <a href="https://github.com/ashwakarthik/WebVulnScanner/blob/main/docs/threat-model.md">Threat model</a> · Authorized use only</span></div></footer>
+<script>
+document.getElementById("year").textContent=new Date().getFullYear();
+const observer=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add("visible");observer.unobserve(entry.target)}})},{threshold:.12});
+document.querySelectorAll(".reveal").forEach(el=>observer.observe(el));
+</script>
+</body>
+</html>
